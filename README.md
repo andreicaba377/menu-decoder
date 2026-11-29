@@ -1,99 +1,113 @@
 # Menu Decoder
 
-Fotografiezi meniul unui restaurant din străinătate și primești traducerea, ce conține fiecare fel, alergenii (cei 14 din UE) și ce comandă localnicii.
+**Read any menu like a local.** Photograph a restaurant menu abroad and get the translation, what's in every dish, the allergens (all 14 EU allergens plus your own) and what the locals actually order.
 
-**Stack:** Next.js 16 · React 19 · Tailwind CSS 4 · Motion · Lenis · Google Gemini (implicit) sau Claude
+![Menu Decoder results screen](anna/store/02-results.png)
 
-## Funcționalități
+**Stack:** Next.js 16 · React 19 · Tailwind CSS 4 · Motion · Lenis · Zod · Google Gemini (default) or Claude
 
-- **Scanare:** poză direct cu camera telefonului, din galerie sau drag & drop. Poza e micșorată în browser înainte de trimitere.
-- **Rezultate:** traducere naturală cu pronunție, descriere și ingrediente pentru fiecare fel, alergeni, picant, vegetarian / vegan / fără gluten.
-- **Alergiile tale:** le setezi o dată; felurile care le conțin sunt marcate cu roșu și pot fi ascunse.
-- **Ce comandă localnicii:** recomandări și sfaturi de etichetă pentru țara respectivă.
-- **Interfață în 6 limbi** (engleză implicit, română, spaniolă, franceză, germană, italiană), din meniul cu glob din colțul din dreapta sus. Traducerea meniului urmează limba aleasă, dar se poate schimba separat.
-- **Mobil:** design responsive, se poate instala pe ecranul principal („Add to Home Screen”) și se deschide pe tot ecranul, ca o aplicație.
-- **Istoric:** ultimele 6 scanări rămân salvate local, pe dispozitiv.
-- **Fără cheie API:** pagina principală și meniul de exemplu (`/scan?demo=1`) merg fără cheie.
+## Features
 
-## Pornire
+- **Scan:** take a photo with the phone camera, pick one from the gallery or drag & drop it. The photo is resized in the browser before it's sent.
+- **Results:** natural translations with pronunciation, a short description and the main ingredients of every dish, allergens, spice level, and vegetarian / vegan / gluten-free labels.
+- **Your allergies:** set them once. Pick any of the 14 EU allergens, or search and add anything else (kiwi, pork…). Dishes that contain them are flagged in red, even when the allergen is hidden in a sauce or a traditional recipe, and can be hidden with one tap.
+- **What locals order:** regional signatures, the dishes tourists usually miss, and practical ordering tips for that country (cover charges, tipping, what not to ask for).
+- **6 interface languages:** English (default), Romanian, Spanish, French, German and Italian, from the globe menu in the top-right corner. The menu translation follows the interface language and can be changed separately.
+- **Mobile-ready:** responsive design that can be installed on the home screen ("Add to Home Screen") and opens full-screen like a native app.
+- **History:** the last 6 scans are saved locally on the device.
+- **No key needed to try it:** the landing page and the example menu (`/scan?demo=1`) work without an API key.
 
-Ai nevoie de [Node.js](https://nodejs.org) 20 sau mai nou.
+## Screenshots
+
+| Scanner | Dishes and allergens | Dish details |
+| --- | --- | --- |
+| ![Scanner](anna/store/01-scanner.png) | ![Dishes and allergens](anna/store/03-dishes-and-allergens.png) | ![Dish details](anna/store/04-dish-details.png) |
+
+| Ordering tips | Phone: results | Phone: dish details |
+| --- | --- | --- |
+| ![Ordering tips](anna/store/05-local-tips.png) | ![Phone results](anna/store/07-phone-results.png) | ![Phone dish details](anna/store/08-phone-dish-details.png) |
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Deschide http://localhost:3000.
+Open http://localhost:3000.
 
-## Cheia API
+## API key
 
-Scanarea meniurilor reale are nevoie de o cheie. Creează în rădăcina proiectului un fișier `.env.local` (model în `.env.example`) și completează **una** dintre chei:
+Scanning real menus needs an AI key. Create a `.env.local` file in the project root (see `.env.example`) and fill in **one** of the keys:
 
 ```env
-# Varianta 1 (recomandată, are plan gratuit): Google Gemini
-# Cheia se ia de pe https://aistudio.google.com/apikey
-GEMINI_API_KEY=cheia_ta
+# Option 1 (recommended, has a free tier): Google Gemini
+# Get a key at https://aistudio.google.com/apikey
+GEMINI_API_KEY=your_key
 
-# Varianta 2 (plătită): Claude, de pe https://platform.claude.com
-ANTHROPIC_API_KEY=cheia_ta
+# Option 2 (paid): Claude, from https://platform.claude.com
+ANTHROPIC_API_KEY=your_key
 ```
 
-- Dacă există cheia Gemini, se folosește Gemini; altfel Claude. Ca să forțezi unul anume: `AI_PROVIDER=gemini` sau `AI_PROVIDER=claude`.
-- Gemini: aplicația încearcă `gemini-3.5-flash` și, dacă nu primește răspuns în 55 de secunde, trece automat pe `gemini-3.1-flash-lite`. Poți pune alt model pe primul loc cu `GEMINI_MODEL=...`.
-- Pe planul gratuit Gemini există limite de cereri, iar Google poate folosi datele trimise pentru a-și îmbunătăți produsele.
-- `.env.local` e ignorat de git: nu pune cheia în cod și nu o publica.
+- If a Gemini key is present, Gemini is used; otherwise Claude. To force one: `AI_PROVIDER=gemini` or `AI_PROVIDER=claude`.
+- Gemini: the app tries `gemini-3.5-flash` and, if there's no answer within 55 seconds, falls back to `gemini-3.1-flash-lite`. Put another model first with `GEMINI_MODEL=...`.
+- The Gemini free tier has request limits, and Google may use the data sent to improve its products.
+- `.env.local` is git-ignored: never put the key in the code or publish it.
 
-Repornește serverul după ce modifici `.env.local`.
+Restart the server after changing `.env.local`.
 
-## Pe telefon
+## On your phone
 
-Telefonul și calculatorul trebuie să fie în aceeași rețea Wi-Fi.
+The phone and the computer must be on the same Wi-Fi network.
 
 ```bash
 npm run phone
 ```
 
-Comanda face build-ul de producție și pornește serverul pe rețeaua locală. În terminal apare o adresă de forma `Network: http://192.168.x.x:3000`; deschide-o în browserul telefonului. Dacă Windows întreabă de firewall, permite accesul pe rețele private.
+This builds the production version and serves it on the local network. The terminal shows an address like `Network: http://192.168.x.x:3000`; open it in the phone's browser. If Windows asks about the firewall, allow access on private networks.
 
-Pentru instalare: în Chrome (Android) meniul ⋮ → „Add to Home screen” / „Install app”; în Safari (iPhone) butonul Share → „Add to Home Screen”.
+To install it: in Chrome (Android) use the ⋮ menu → "Add to Home screen" / "Install app"; in Safari (iPhone) use Share → "Add to Home Screen".
 
-> Pe adresa din rețeaua locală (`http://`), unele browsere permit instalarea completă doar pe HTTPS. Pe un site publicat (de exemplu pe Vercel) instalarea merge oriunde.
+> On a local network address (`http://`), some browsers only allow full installation over HTTPS. On a deployed site (for example on Vercel) installation works everywhere.
 
-## Publicare (opțional)
+Don't run `npm run phone` and `npm run dev` at the same time: both use port 3000.
 
-Pe [Vercel](https://vercel.com): importă proiectul, apoi adaugă `GEMINI_API_KEY` la **Settings → Environment Variables**. Fișierul `.env.local` nu se urcă, cheia trebuie pusă acolo separat.
+## Deployment (optional)
 
-## Structură
+On [Vercel](https://vercel.com): import the repository, then add `GEMINI_API_KEY` under **Settings → Environment Variables**. `.env.local` is not uploaded, so the key has to be set there separately.
 
-| Cale | Ce conține |
+## Project structure
+
+| Path | Contents |
 | --- | --- |
-| `src/app/page.tsx` | Pagina principală (animații la scroll, secțiune sticky, text care se aprinde la scroll) |
-| `src/app/scan/` | Aplicația propriu-zisă |
-| `src/components/scan/` | Scanare, ecranul de analiză, rezultate, filtre, panoul cu detaliile felului |
-| `src/app/api/decode/route.ts` | Endpoint-ul care validează cererea și alege furnizorul AI |
-| `src/lib/ai/` | Integrarea Gemini și Claude, cu promptul comun |
-| `src/lib/schema.ts` | Schema răspunsului (feluri, alergeni, recomandări locale) |
-| `src/i18n/` | Traducerile interfeței (câte un fișier pe limbă în `dictionaries/`) |
-| `src/app/manifest.ts`, `public/icons/` | Configurația pentru instalare pe telefon |
+| `src/app/page.tsx` | Landing page (scroll animations, sticky feature section, scroll-lit text) |
+| `src/app/scan/` | The app itself |
+| `src/components/scan/` | Scanner, analysis screen, results, filters, allergy picker, dish details panel |
+| `src/app/api/decode/route.ts` | API endpoint: validates the request and picks the AI provider |
+| `src/lib/ai/` | Gemini and Claude integrations, shared prompt, tolerant JSON parser |
+| `src/lib/platform.ts` | Platform layer (decoder, storage, camera) shared by the web and Anna builds |
+| `src/lib/schema.ts` | Response schema (dishes, allergens, local picks, tips) |
+| `src/i18n/` | Interface translations (one file per language in `dictionaries/`) |
+| `src/app/manifest.ts`, `public/icons/` | Installable app (PWA) configuration |
+| `anna/` | Anna App build (see below) |
 
-## Comenzi
+## Scripts
 
-| Comandă | Ce face |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Server de dezvoltare pe http://localhost:3000 |
-| `npm run phone` | Build de producție, accesibil de pe telefon din rețeaua locală |
-| `npm run build` / `npm start` | Build și pornire în producție |
-| `npm run lint` | Verificare ESLint |
+| `npm run dev` | Development server on http://localhost:3000 |
+| `npm run phone` | Production build served on the local network for phones |
+| `npm run build` / `npm start` | Production build and start |
+| `npm run lint` | ESLint |
+| `npm run anna:build` | Build the Anna App bundle (`anna/bundle`) |
+| `npm run anna:validate` | Official Anna checks (`anna-app validate --strict`) |
+| `npm run anna:dev` | Run the Anna App in the local Anna harness |
+| `npm run anna:selftest` | End-to-end test of the Anna build with a generated menu |
 
-> Alergenii sunt estimați pe baza rețetelor tradiționale. În caz de alergii severe, confirmă întotdeauna cu personalul restaurantului.
+## Anna App version
 
-## Versiunea pentru Anna
+The `anna/` folder builds the same app as an **Anna App**: a static bundle where the AI and storage are provided by the Anna platform, so no API key is needed. It reuses the components in `src/`, so fixes apply to both versions. Details in [anna/README.md](anna/README.md).
 
-Folderul `anna/` construiește aceeași aplicație ca **Anna App** (bundle static, AI-ul și stocarea oferite de Anna, fără cheie API). Detalii și comenzi în [anna/README.md](anna/README.md):
-
-```bash
-npm run anna:build      # construiește anna/bundle
-npm run anna:validate   # verificarea oficială Anna (--strict)
-npm run anna:dev        # testare locală în simulatorul Anna
-```
+> Allergens are estimated from traditional recipes. If you have severe allergies, always confirm with the restaurant staff.
