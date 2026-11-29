@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Anna App build output
     "anna/bundle/**",
+    "anna/.selftest-bundle/**",
   ]),
 ]);
 

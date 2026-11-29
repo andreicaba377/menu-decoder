@@ -17,7 +17,7 @@ export default function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2.5">
       <LogoMark className="size-7 transition-transform duration-500 group-hover:rotate-[-8deg]" />
-      <span className="font-serif text-[1.45rem] leading-none tracking-tight">
+      <span className="whitespace-nowrap font-serif text-[1.45rem] leading-none tracking-tight">
         Menu <em className="text-saffron">Decoder</em>
       </span>
     </Link>

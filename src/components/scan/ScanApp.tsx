@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Clock, FileText, Focus, Sun, ImageUp, Sparkles, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Camera, Clock, FileText, Focus, House, Sun, ImageUp, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import Logo from "@/components/Logo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { EASE } from "@/components/motion";
@@ -181,7 +181,14 @@ export default function ScanApp() {
     <div className="min-h-screen">
       <header ref={headerRef} className="glass sticky top-0 z-40 border-b hairline pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-[100rem] items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-10">
-          <Logo />
+          {platform.embedded ? (
+            // Inside Anna there is no landing page: the logo takes you back to the scanner start
+            <button onClick={reset} aria-label={t.common.home} className="rounded-lg text-left">
+              <Logo />
+            </button>
+          ) : (
+            <Logo />
+          )}
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
             {state.phase === "idle" ? (
@@ -191,13 +198,26 @@ export default function ScanApp() {
                 </Link>
               )
             ) : (
-              <button
-                onClick={reset}
-                aria-label={t.common.scanAnother}
-                className="flex items-center gap-2 rounded-full border hairline px-3 py-2 text-sm transition-colors hover:bg-cream/5 sm:px-4"
-              >
-                <Camera className="size-4 text-saffron" /> <span className="hidden sm:inline">{t.common.scanAnother}</span>
-              </button>
+              <>
+                {/* Back to the scanner start (allergies, language, recent scans) */}
+                <button
+                  onClick={reset}
+                  aria-label={t.common.home}
+                  title={t.common.home}
+                  className="flex items-center gap-2 rounded-full border hairline px-3 py-2 text-sm transition-colors hover:bg-cream/5 sm:px-4"
+                >
+                  <House className="size-4 text-saffron" /> <span className="hidden min-[440px]:inline">{t.common.home}</span>
+                </button>
+                {/* Straight to the camera / photo picker for the next menu */}
+                <button
+                  onClick={takePhoto}
+                  aria-label={t.common.scanAnother}
+                  title={t.common.scanAnother}
+                  className="flex items-center gap-2 rounded-full bg-saffron px-3 py-2 text-sm font-medium text-ink transition-transform hover:scale-[1.03] sm:px-4"
+                >
+                  <Camera className="size-4" /> <span className="hidden md:inline">{t.common.scanAnother}</span>
+                </button>
+              </>
             )}
           </div>
         </div>
