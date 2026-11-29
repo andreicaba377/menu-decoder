@@ -111,3 +111,5 @@ On [Vercel](https://vercel.com): import the repository, then add `GEMINI_API_KEY
 The `anna/` folder builds the same app as an **Anna App**: a static bundle where the AI and storage are provided by the Anna platform, so no API key is needed. It reuses the components in `src/`, so fixes apply to both versions. Details in [anna/README.md](anna/README.md).
 
 > Allergens are estimated from traditional recipes. If you have severe allergies, always confirm with the restaurant staff.
+
+[Privacy policy](PRIVACY.md)
