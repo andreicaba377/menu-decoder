@@ -1,0 +1,8 @@
+{
+  "$schema": "anna-app-identity/v1",
+  "host": "https://anna.partners",
+  "app_id": 1096,
+  "slug": "menu-decoder",
+  "handle": "andreicaba",
+  "first_published_at": "2026-11-29T23:13:49.957Z"
+}

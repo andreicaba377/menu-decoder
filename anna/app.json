@@ -1,0 +1,8 @@
+{
+  "slug": "menu-decoder",
+  "name": "Menu Decoder",
+  "tagline": "Photograph any menu abroad: translation, ingredients, allergens and what the locals order.",
+  "description": "Menu Decoder reads restaurant menus in almost any language and script, from printed cards to handwritten chalkboards. Snap a photo and get every dish translated the way a food writer would put it, with pronunciation, a short description, the main ingredients, how spicy it is and whether it is vegetarian, vegan or gluten-free.\n\nSet your allergies once: all 14 EU allergens plus anything else you add yourself, like kiwi or pork. Dishes that contain them are flagged in red, even when the allergen is hidden in a sauce or a traditional recipe, and you can hide them with one tap.\n\nA \"What locals order\" section picks the regional signatures and dishes tourists usually miss, and practical tips explain how ordering works in that country: cover charges, tipping, what not to ask for.\n\nThe interface is available in English, Romanian, Spanish, French, German and Italian, and translations can be produced in any of them.\n\nPrivacy: your photo is sent to Anna's AI only to read the menu and is not stored by the app. Your allergies and your last scans are saved in your Anna account. Allergen information is estimated from traditional recipes; with severe allergies always confirm with the restaurant staff.",
+  "category": "lifestyle",
+  "logo_file": "logo.png"
+}
