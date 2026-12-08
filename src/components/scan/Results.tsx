@@ -2,13 +2,14 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useState } from "react";
-import { Flame, Globe2, Leaf, Lightbulb, MapPin, Search, ShieldAlert, Star, Wheat, X } from "lucide-react";
+import { CircleHelp, Flame, Globe2, Info, Leaf, Lightbulb, MapPin, Search, ShieldAlert, Star, Wheat, X } from "lucide-react";
 import { EASE, Reveal, SplitText } from "@/components/motion";
 import { ALLERGEN_EMOJI } from "@/lib/allergens";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { AllergenId, Dish, MenuResult } from "@/lib/schema";
 import DishSheet from "./DishSheet";
 import { customHits } from "@/lib/customAllergies";
+import { isContentUnknown } from "@/lib/ai/certainty";
 
 type Filter = "all" | "local" | "vegetarian" | "vegan" | "gluten_free" | "safe";
 
@@ -38,8 +39,9 @@ export default function Results({
   const [open, setOpen] = useState<DishRef | null>(null);
   const closeSheet = useCallback(() => setOpen(null), []);
 
-  const conflicts = (d: Dish) => d.allergens.filter((a) => allergies.includes(a));
-  const customConflicts = (d: Dish) => customHits(d, customAllergies);
+  // A dish with undisclosed contents has no confirmed allergens: it is "unknown", never "contains"
+  const conflicts = (d: Dish) => (isContentUnknown(d) ? [] : d.allergens.filter((a) => allergies.includes(a)));
+  const customConflicts = (d: Dish) => (isContentUnknown(d) ? [] : customHits(d, customAllergies));
   const hasConflict = (d: Dish) => conflicts(d).length > 0 || customConflicts(d).length > 0;
   const hasAnyAllergy = allergies.length + customAllergies.length > 0;
 
@@ -52,6 +54,7 @@ export default function Results({
   );
 
   const flagged = allDishes.filter((d) => hasConflict(d.dish)).length;
+  const unknownCount = allDishes.filter((d) => isContentUnknown(d.dish)).length;
 
   const matches = (d: Dish) => {
     const q = query.trim().toLowerCase();
@@ -66,7 +69,8 @@ export default function Results({
       case "gluten_free":
         return d.dietary.gluten_free;
       case "safe":
-        return !hasConflict(d);
+        // Unknown contents can't be confirmed safe
+        return !hasConflict(d) && !isContentUnknown(d);
       default:
         return true;
     }
@@ -154,20 +158,28 @@ export default function Results({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.75, duration: 0.8, ease: EASE }}
               className={`mt-8 flex flex-wrap items-center gap-4 rounded-2xl border px-5 py-4 ${
-                flagged ? "border-tomato/30 bg-tomato/10" : "border-basil/30 bg-basil/10"
+                flagged
+                  ? "border-tomato/30 bg-tomato/10"
+                  : unknownCount
+                    ? "border-saffron/30 bg-saffron/10"
+                    : "border-basil/30 bg-basil/10"
               }`}
             >
-              <ShieldAlert className={`size-5 ${flagged ? "text-tomato" : "text-basil"}`} />
-              <p className="flex-1 text-sm">
-                {flagged
-                  ? t.results.flagged(
+              <ShieldAlert className={`size-5 ${flagged ? "text-tomato" : unknownCount ? "text-saffron" : "text-basil"}`} />
+              <div className="flex-1 space-y-1 text-sm">
+                {flagged > 0 && (
+                  <p>
+                    {t.results.flagged(
                       flagged,
                       allDishes.length,
                       [...allergies.map((a) => t.allergenNames[a]), ...customAllergies].join(", "),
-                    )
-                  : t.results.noneFlagged}
-              </p>
-              {flagged > 0 && (
+                    )}
+                  </p>
+                )}
+                {unknownCount > 0 && <p>{t.results.unknownCount(unknownCount)}</p>}
+                {flagged === 0 && unknownCount === 0 && <p>{t.results.noneFlagged}</p>}
+              </div>
+              {flagged + unknownCount > 0 && (
                 <button
                   onClick={() => setFilter(filter === "safe" ? "all" : "safe")}
                   className="rounded-full bg-cream px-4 py-1.5 text-sm font-medium text-ink"
@@ -346,6 +358,7 @@ function DishCard({
 }) {
   const { t } = useI18n();
   const d = item.dish;
+  const unknown = isContentUnknown(d);
   const warn = conflicts.length > 0 || custom.length > 0;
   return (
     <motion.button
@@ -358,7 +371,11 @@ function DishCard({
       whileHover={{ y: -3 }}
       onClick={onOpen}
       className={`group relative flex flex-col rounded-3xl border p-6 text-left transition-colors duration-300 ${
-        warn ? "border-tomato/35 bg-tomato/[0.06] hover:bg-tomato/[0.1]" : "hairline bg-ink-2/60 hover:bg-ink-2"
+        warn
+          ? "border-tomato/35 bg-tomato/[0.06] hover:bg-tomato/[0.1]"
+          : unknown
+            ? "border-saffron/30 bg-saffron/[0.04] hover:bg-saffron/[0.08]"
+            : "hairline bg-ink-2/60 hover:bg-ink-2"
       }`}
     >
       <div className="flex items-start justify-between gap-4">
@@ -375,7 +392,11 @@ function DishCard({
             <Star className="size-3 fill-saffron" /> {t.results.localBadge}
           </span>
         )}
-        {d.dietary.vegan ? (
+        {unknown ? (
+          <span className="flex items-center gap-1 rounded-full bg-saffron/15 px-2.5 py-1 text-xs font-medium text-saffron">
+            <CircleHelp className="size-3" /> {t.results.unknownAllergens}
+          </span>
+        ) : d.dietary.vegan ? (
           <span className="rounded-full bg-basil/15 px-2.5 py-1 text-xs text-basil">{t.dish.vegan}</span>
         ) : (
           d.dietary.vegetarian && <span className="rounded-full bg-basil/15 px-2.5 py-1 text-xs text-basil">{t.dish.vegetarian}</span>
@@ -388,7 +409,7 @@ function DishCard({
           </span>
         )}
         <span className="ml-auto flex gap-1">
-          {d.allergens.map((a) => (
+          {!unknown && d.allergens.map((a) => (
             <span
               key={a}
               title={t.allergenNames[a]}
@@ -404,6 +425,12 @@ function DishCard({
       {warn && (
         <p className="mt-4 flex items-center gap-1.5 text-xs font-medium text-tomato">
           <ShieldAlert className="size-3.5" /> {t.results.contains}: {[...conflicts.map((a) => t.allergenNames[a]), ...custom].join(", ")}
+        </p>
+      )}
+      {/* Precaution stays separate from confirmed allergens */}
+      {(d.allergen_note || unknown) && (
+        <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-saffron/90">
+          <Info className="mt-px size-3.5 shrink-0" /> {d.allergen_note || t.dish.unknownText}
         </p>
       )}
     </motion.button>

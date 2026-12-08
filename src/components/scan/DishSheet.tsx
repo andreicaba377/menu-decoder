@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { useEffect } from "react";
-import { Flame, Leaf, ShieldAlert, ShieldCheck, Star, Volume2, Wheat, X } from "lucide-react";
+import { CircleHelp, Flame, Info, Leaf, ShieldAlert, ShieldCheck, Star, Volume2, Wheat, X } from "lucide-react";
+import { isContentUnknown } from "@/lib/ai/certainty";
 import { EASE } from "@/components/motion";
 import { lockScroll, unlockScroll } from "@/lib/lenis";
 import { ALLERGEN_EMOJI } from "@/lib/allergens";
@@ -115,16 +116,30 @@ export default function DishSheet({
               ) : null}
 
               <Block title={t.dish.ingredients} delay={0.2}>
-                <div className="flex flex-wrap gap-2">
-                  {item.dish.ingredients.map((x, i) => (
-                    <span key={i} className="rounded-full border hairline bg-ink-3 px-3 py-1.5 text-sm">
-                      {x}
-                    </span>
-                  ))}
-                </div>
+                {isContentUnknown(item.dish) || item.dish.ingredients.length === 0 ? (
+                  <p className="text-sm text-muted">{t.dish.ingredientsUnknown}</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {item.dish.ingredients.map((x, i) => (
+                      <span key={i} className="rounded-full border hairline bg-ink-3 px-3 py-1.5 text-sm">
+                        {x}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </Block>
 
               <Block title={t.dish.allergens} delay={0.25}>
+                {isContentUnknown(item.dish) ? (
+                  // Undisclosed contents: no allergen is shown as contained, and no "none found" either
+                  <div className="rounded-xl border border-saffron/40 bg-saffron/10 px-4 py-3">
+                    <p className="flex items-center gap-2 text-sm font-medium text-saffron">
+                      <CircleHelp className="size-4" /> {t.results.unknownAllergens}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-cream/80">{t.dish.unknownText}</p>
+                  </div>
+                ) : (
+                  <>
                 {customConflicts.length > 0 && (
                   <div className="mb-2 flex flex-wrap gap-2">
                     {customConflicts.map((c) => (
@@ -161,9 +176,25 @@ export default function DishSheet({
                     })}
                   </div>
                 )}
+                  </>
+                )}
+                {/* Precaution, kept separate from the confirmed allergens above */}
+                {item.dish.allergen_note && (
+                  <div className="mt-3">
+                    <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-faint">{t.dish.precaution}</p>
+                    <p className="flex items-start gap-2 text-sm leading-relaxed text-saffron/90">
+                      <Info className="mt-0.5 size-4 shrink-0" /> {item.dish.allergen_note}
+                    </p>
+                  </div>
+                )}
               </Block>
 
               <Block title={t.dish.summary} delay={0.3}>
+                {isContentUnknown(item.dish) ? (
+                  <p className="flex items-center gap-2 text-sm text-muted">
+                    <CircleHelp className="size-4" /> {t.dish.dietUnknown}
+                  </p>
+                ) : (
                 <div className="flex flex-wrap gap-2 text-sm">
                   <Tag on={item.dish.dietary.vegetarian} icon={Leaf} label={t.dish.vegetarian} />
                   <Tag on={item.dish.dietary.vegan} icon={Leaf} label={t.dish.vegan} />
@@ -172,6 +203,7 @@ export default function DishSheet({
                     <Flame className="size-3.5" /> {t.spice[item.dish.spice]}
                   </span>
                 </div>
+                )}
               </Block>
             </div>
           </motion.div>

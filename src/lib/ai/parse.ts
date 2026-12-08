@@ -84,6 +84,9 @@ function coerceDish(d: unknown) {
     ingredients: strArr(o.ingredients),
     allergens: coerceAllergens(o.allergens),
     custom_allergens: strArr(o.custom_allergens),
+    // Unknown only when the model says so explicitly; a missing field means the dish was identified
+    ingredients_known: !(o.ingredients_known === false || o.ingredients_known === "false"),
+    allergen_note: strOrNull(o.allergen_note),
     dietary: { vegetarian: bool(diet.vegetarian), vegan: bool(diet.vegan), gluten_free: bool(diet.gluten_free) },
     spice: (SPICE_LEVELS as readonly string[]).includes(spice) ? spice : "none",
     local_favorite: bool(o.local_favorite),

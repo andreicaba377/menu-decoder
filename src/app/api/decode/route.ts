@@ -1,6 +1,7 @@
 import { ALLERGEN_IDS, type AllergenId } from "@/lib/schema";
 import type { ErrorCode } from "@/lib/errors";
 import { DecodeError, type Decoder, type ImageMediaType } from "@/lib/ai/shared";
+import { enforceAllergenCertainty } from "@/lib/ai/certainty";
 import { decodeWithGemini } from "@/lib/ai/gemini";
 import { decodeWithClaude } from "@/lib/ai/claude";
 import { LOCALES } from "@/i18n/locales";
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
       customAllergies: cleanCustomAllergies(customAllergies),
     });
     if (!result.is_menu) return fail("not_menu", 422);
-    return Response.json({ result });
+    return Response.json({ result: enforceAllergenCertainty(result) });
   } catch (err) {
     if (err instanceof DecodeError) return fail(err.code, err.status);
     console.error(err);

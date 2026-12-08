@@ -32,18 +32,33 @@ export const DishSchema = z.object({
   description: z
     .string()
     .describe("1-2 sentences in the target language explaining what the dish actually is and how it is prepared"),
-  ingredients: z.array(z.string()).describe("Main ingredients, in the target language"),
-  allergens: z.array(z.enum(ALLERGEN_IDS)).describe("EU-14 allergens that are present or very likely present"),
+  ingredients: z.array(z.string()).describe("Main ingredients, in the target language. Empty when ingredients_known is false."),
+  ingredients_known: z
+    .boolean()
+    .describe(
+      "True when the menu names the dish's ingredients or the dish is a recognisable recipe whose composition is known. False when the menu does not say what the dish contains and it cannot be identified (a 'surprise' dish, chef's choice, dish of the day, an unnamed special).",
+    ),
+  allergens: z
+    .array(z.enum(ALLERGEN_IDS))
+    .describe("EU-14 allergens present or very likely present in the dish's known ingredients or recipe. Empty when ingredients_known is false."),
   custom_allergens: z
     .array(z.string())
     .describe(
       "Which of the traveller's custom allergies (listed in the request, outside the EU-14) this dish contains or very likely contains, copied exactly as written in the request. Empty array if none apply or none were given.",
     ),
-  dietary: z.object({
-    vegetarian: z.boolean(),
-    vegan: z.boolean(),
-    gluten_free: z.boolean(),
-  }),
+  allergen_note: z
+    .string()
+    .nullable()
+    .describe(
+      "Precaution in the target language, kept separate from confirmed allergens: for a dish whose contents are unknown, tell the traveller to ask the staff about their allergies; or a cross-contamination warning printed on the menu ('may contain traces of nuts'). Null when there is nothing to add.",
+    ),
+  dietary: z
+    .object({
+      vegetarian: z.boolean(),
+      vegan: z.boolean(),
+      gluten_free: z.boolean(),
+    })
+    .describe("True only when the known ingredients support the claim. All false when ingredients_known is false."),
   spice: z.enum(SPICE_LEVELS),
   local_favorite: z.boolean().describe("True if locals typically order this dish / it is a regional signature"),
   local_note: z

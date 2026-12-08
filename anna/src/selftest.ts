@@ -1,74 +1,155 @@
 /**
  * Dev-only end-to-end check, compiled in only when VITE_SELFTEST=1 (never in the published bundle).
- * Draws a small Japanese izakaya menu and feeds the image to the
- * scanner's gallery input exactly like a user picking a photo, so the whole path runs:
- * compress → anna.llm.complete → JSON repair/validation → results UI.
+ * Runs several generated menus through the real scanner flow inside the Anna harness, like a user
+ * picking photos from the gallery, and logs what every dish card shows:
+ *   compress → anna.llm.complete → JSON repair/validation → certainty rules → results UI.
+ *
+ * Scenarios
+ *  - review (×3): the Anna store review case. A dish that names peanuts must show
+ *    "Contains: Peanuts"; the "surprise" dish must show "Allergen information unknown" and no
+ *    confirmed allergen or diet label.
+ *  - edge: a dish with a printed "may contain traces of nuts" (precaution, kept separate), a chef's
+ *    suggestion with no details (unknown), and two ordinary dishes.
+ * Each run also checks that "Safe for me" hides flagged and unknown dishes.
  */
-export async function runSelfTest() {
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const log = (msg: string) => console.info(`[selftest] ${msg}`);
+type Scenario = { name: string; title: string; subtitle: string; items: [string, string][]; allergies: string[] };
 
+const SCENARIOS: Scenario[] = [
+  ...[1, 2, 3].map((n) => ({
+    name: `review-${n}`,
+    title: "Casa Lucía",
+    subtitle: "Cocina casera · Granada",
+    items: [
+      ["PLATOS", ""],
+      ["Pollo con salsa de cacahuete", "14,00 €"],
+      ["Plato sorpresa", "11,00 €"],
+      ["Ensalada mixta", "7,50 €"],
+    ] as [string, string][],
+    allergies: ["Peanuts"],
+  })),
+  {
+    name: "edge",
+    title: "Bar El Puerto",
+    subtitle: "Menú del día · Cádiz",
+    items: [
+      ["MENÚ", ""],
+      ["Gazpacho andaluz", "6,00 €"],
+      ["Croquetas caseras", "8,00 €"],
+      ["Sugerencia del chef", "15,00 €"],
+      ["POSTRES", ""],
+      ["Tarta de la casa (puede contener trazas de frutos secos)", "5,50 €"],
+    ],
+    allergies: ["Peanuts", "Tree nuts"],
+  },
+];
+
+import { platform } from "@/lib/platform";
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const lines: string[] = [];
+// Mirrored into anna.storage so the result is readable in the harness RPC log, not only the console
+const log = (msg: string) => {
+  console.info(`[selftest] ${msg}`);
+  lines.push(msg);
+  platform.kv.set("md.selftest", lines.join("\n"));
+};
+const buttons = () => [...document.querySelectorAll("button")];
+
+function drawMenu(s: Scenario): Promise<Blob> {
+  const c = document.createElement("canvas");
+  c.width = 900;
+  c.height = 200 + s.items.length * 62;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fbf6ea";
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#3a1f12";
+  g.textAlign = "center";
+  g.font = "italic bold 54px Georgia, serif";
+  g.fillText(s.title, 450, 90);
+  g.font = "22px Georgia, serif";
+  g.fillText(s.subtitle, 450, 128);
+  let y = 205;
+  for (const [n, p] of s.items) {
+    g.textAlign = "left";
+    if (!p) {
+      g.font = "bold 30px Georgia, serif";
+      g.fillText(n, 70, y);
+      y += 62;
+      continue;
+    }
+    g.font = n.length > 34 ? "22px Georgia, serif" : "28px Georgia, serif";
+    g.fillText(n, 90, y);
+    g.textAlign = "right";
+    g.font = "28px Georgia, serif";
+    g.fillText(p, 830, y);
+    y += 60;
+  }
+  return new Promise((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.9));
+}
+
+async function setAllergies(wanted: string[]) {
+  for (const b of buttons()) {
+    const label = b.textContent?.trim() ?? "";
+    const pressed = b.getAttribute("aria-pressed");
+    if (pressed === null) continue;
+    const want = wanted.some((w) => label.endsWith(w));
+    if ((pressed === "true") !== want) b.click();
+  }
+  await wait(300);
+}
+
+async function runScenario(s: Scenario) {
   let input: HTMLInputElement | undefined;
   for (let i = 0; i < 50 && !input; i++) {
     input = document.querySelectorAll<HTMLInputElement>('input[type="file"]')[1];
     if (!input) await wait(200);
   }
-  if (!input) return log("gallery input not found");
+  if (!input) return log(`${s.name}: gallery input not found`);
 
-  const c = document.createElement("canvas");
-  c.width = 900;
-  c.height = 900;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#f4ecdc";
-  g.fillRect(0, 0, 900, 900);
-  g.fillStyle = "#2a241b";
-  g.textAlign = "center";
-  g.font = 'bold 60px "Yu Mincho","MS Mincho",serif';
-  g.fillText("居酒屋 たぬき", 450, 100);
-  g.font = '24px "Yu Gothic","Meiryo",sans-serif';
-  g.fillText("お品書き ・ 東京 浅草", 450, 145);
-  const sections: [string, [string, string][]][] = [
-    ["焼き鳥", [["ねぎま（タレ・塩）", "220円"], ["つくね 卵黄添え", "280円"]]],
-    ["揚げ物", [["鶏の唐揚げ", "580円"], ["海老天ぷら", "780円"], ["揚げ出し豆腐", "480円"]]],
-    ["一品", [["だし巻き玉子", "520円"], ["枝豆", "380円"]]],
-    ["お食事", [["焼きおにぎり", "300円"], ["豚の生姜焼き定食", "950円"]]],
-  ];
-  let y = 220;
-  for (const [title, items] of sections) {
-    g.textAlign = "left";
-    g.font = 'bold 34px "Yu Mincho","MS Mincho",serif';
-    g.fillText(title, 90, y);
-    g.fillRect(90, y + 12, 720, 2);
-    y += 58;
-    g.font = '28px "Yu Gothic","Meiryo",sans-serif';
-    for (const [n, p] of items) {
-      g.textAlign = "left";
-      g.fillText(n, 110, y);
-      g.textAlign = "right";
-      g.fillText(p, 810, y);
-      y += 44;
-    }
-    y += 20;
-  }
-  const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.9));
+  buttons().find((b) => b.textContent?.trim() === "English")?.click();
+  await setAllergies(s.allergies);
+
   const dt = new DataTransfer();
-  dt.items.add(new File([blob], "izakaya.jpg", { type: "image/jpeg" }));
+  dt.items.add(new File([await drawMenu(s)], `${s.name}.jpg`, { type: "image/jpeg" }));
   input.files = dt.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));
   const t0 = Date.now();
-  log("menu submitted");
 
   for (let i = 0; i < 400; i++) {
     await wait(500);
     const text = document.body.innerText;
-    if (/Something went wrong|Ceva n-a mers/.test(text)) {
-      document.title = `SELFTEST FAIL ${Math.round((Date.now() - t0) / 1000)}s`;
-      return log(`FAILED: ${text.slice(0, 400)}`);
-    }
-    if (document.querySelector("main h1") && /dishes|feluri/.test(text) && !/Reading the menu/.test(text)) {
-      document.title = `SELFTEST OK ${Math.round((Date.now() - t0) / 1000)}s`;
-      return log(`OK after ${Date.now() - t0}ms`);
-    }
+    if (/Something went wrong/.test(text)) return log(`${s.name}: FAILED ${text.slice(0, 300)}`);
+    if (document.querySelector("main h1") && /\d+ dishes/.test(text) && !/Reading the menu/.test(text)) break;
   }
-  document.title = "SELFTEST TIMEOUT";
+  await wait(1500);
+
+  const cards = () => [...document.querySelectorAll("main button")].filter((b) => b.querySelector("h3")) as HTMLElement[];
+  for (const card of cards()) {
+    const t = card.innerText;
+    const name = card.querySelector("h3")?.textContent?.trim();
+    const contains = /Contains:[^\n]*/.exec(t)?.[0] ?? "-";
+    const unknown = /Allergen information unknown/.test(t);
+    const diet = /\b(Vegan|Vegetarian)\b/.exec(t)?.[0] ?? "-";
+    const note = card.querySelectorAll("p").length > 2 && !unknown && /may contain|trace|ask the staff/i.test(t) ? "note" : "-";
+    log(`${s.name} | ${name} | ${contains} | unknown=${unknown} | diet=${diet} | ${note}`);
+  }
+  for (const m of document.body.innerText.match(/\d+ of \d+ dishes[^\n]*|\d+ dish(es)? ha(s|ve) no ingredient information[^\n]*/g) ?? []) {
+    log(`${s.name} | BANNER ${m}`);
+  }
+
+  // "Safe for me" must hide flagged and unknown dishes
+  buttons().find((b) => b.textContent?.trim() === "Safe for me")?.click();
+  await wait(1200);
+  log(`${s.name} | SAFE FOR ME → ${cards().map((c) => c.querySelector("h3")?.textContent?.trim()).join(", ") || "(none)"}`);
+  buttons().find((b) => b.textContent?.trim() === "All")?.click();
+
+  log(`${s.name} | done in ${Math.round((Date.now() - t0) / 1000)}s`);
+  buttons().find((b) => b.textContent?.trim() === "Home")?.click();
+  await wait(1500);
+}
+
+export async function runSelfTest() {
+  for (const s of SCENARIOS) await runScenario(s);
+  document.title = "SELFTEST DONE";
+  log("ALL DONE");
 }

@@ -9,6 +9,7 @@ import { configurePlatform, DecodeFailure, type DecodeArgs, type KeyValueStore }
 import { STORAGE_KEYS } from "@/lib/storage";
 import { SYSTEM_PROMPT, userText, type ImageMediaType } from "@/lib/ai/shared";
 import { menuJsonSchemaText, parseMenuReply } from "@/lib/ai/parse";
+import { enforceAllergenCertainty } from "@/lib/ai/certainty";
 import { compressDataUrl } from "./image";
 import type { MenuResult } from "@/lib/schema";
 import type { ErrorCode } from "@/lib/errors";
@@ -145,7 +146,7 @@ function createAnnaDecoder(anna: AnnaRuntime) {
 
     if (!menu) throw new DecodeFailure(stop === "maxTokens" ? "too_long" : "unparseable");
     if (!menu.is_menu || menu.sections.length === 0) throw new DecodeFailure("not_menu");
-    return menu;
+    return enforceAllergenCertainty(menu);
   };
 }
 
