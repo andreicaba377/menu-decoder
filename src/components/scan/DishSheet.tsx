@@ -154,7 +154,8 @@ export default function DishSheet({
                   </div>
                 )}
                 {item.dish.allergens.length === 0 ? (
-                  <p className="flex items-center gap-2 text-sm text-basil">
+                  // Partly recognised offline: finding no allergen proves nothing, the precaution below says so
+                  !item.dish.partial && <p className="flex items-center gap-2 text-sm text-basil">
                     <ShieldCheck className="size-4" /> {t.dish.noAllergens}
                   </p>
                 ) : (
@@ -190,7 +191,7 @@ export default function DishSheet({
               </Block>
 
               <Block title={t.dish.summary} delay={0.3}>
-                {isContentUnknown(item.dish) ? (
+                {isContentUnknown(item.dish) || item.dish.partial ? (
                   <p className="flex items-center gap-2 text-sm text-muted">
                     <CircleHelp className="size-4" /> {t.dish.dietUnknown}
                   </p>

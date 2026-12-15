@@ -73,6 +73,11 @@ export type Platform = {
    * or throws "unsupported" to fall back to the browser's file/camera picker.
    */
   captureCamera: (() => Promise<string | null>) | null;
+  /**
+   * Typical Anna Energy one photo scan costs, shown before the user starts one (Anna requires an
+   * upfront estimate for every action that consumes Energy). Null where scans aren't billed in Energy.
+   */
+  aiCostEstimate: number | null;
 };
 
 export const platform: Platform = {
@@ -80,6 +85,7 @@ export const platform: Platform = {
   decode: decodeViaApi,
   kv: localStorageKv,
   captureCamera: null,
+  aiCostEstimate: null,
 };
 
 /** Called once by the Anna entry point before the first render. */

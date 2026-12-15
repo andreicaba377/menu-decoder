@@ -23,6 +23,22 @@ const SDK_URL = "/static/anna-apps/_sdk/latest/index.js";
 const LLM_TIMEOUT_MS = 180_000;
 const MAX_OUTPUT_TOKENS = 12_000;
 
+/**
+ * Model for photo scans. Measured in the Anna harness (anna/src/selftest.ts) on the same menus:
+ *   google/gemini-3-flash-preview  ~4 Energy (3 dishes) · ~12 Energy (15 dishes)
+ *   qwen3.8-flash                  ~0.6 Energy (3 dishes) · ~1.5 Energy (15 dishes), same allergen results
+ * so the light model keeps a scan inside Anna's Tier 1 baseline (≤ 5 Energy per task).
+ * VITE_SCAN_MODEL overrides it for comparisons in the harness.
+ */
+const SCAN_MODEL: string = import.meta.env.VITE_SCAN_MODEL || "qwen3.8-flash";
+
+/**
+ * Energy of one photo scan, shown before scanning (Anna publishing standards: upfront estimate for
+ * every action that consumes Energy). Rounded up from the measurements above; each scan's actual
+ * cost, as reported by the host, is shown on its results.
+ */
+export const SCAN_ENERGY_ESTIMATE = 2;
+
 export async function connectAnna(): Promise<AnnaRuntime | null> {
   try {
     const mod = await import(/* @vite-ignore */ SDK_URL);
@@ -88,13 +104,23 @@ function createAnnaDecoder(anna: AnnaRuntime) {
   let shape: "separate" | "array" = "separate";
   const schema = menuJsonSchemaText();
 
-  const complete = (messages: unknown[]) =>
-    anna.llm.complete(
-      { systemPrompt: SYSTEM_PROMPT, messages, maxTokens: MAX_OUTPUT_TOKENS, temperature: 0.2 },
-      { timeoutMs: LLM_TIMEOUT_MS },
-    );
-
   return async function decode({ image, language, allergies, customAllergies, signal }: DecodeArgs): Promise<MenuResult> {
+    // Energy the host reports for every call of this scan (retries included), shown on the result
+    let energy = 0;
+    let energyKnown = false;
+    const complete = async (messages: unknown[]) => {
+      const reply = await anna.llm.complete(
+        { systemPrompt: SYSTEM_PROMPT, messages, maxTokens: MAX_OUTPUT_TOKENS, temperature: 0.2, modelPreferences: { hints: [{ name: SCAN_MODEL }] } },
+        { timeoutMs: LLM_TIMEOUT_MS },
+      );
+      const used = Number(reply?._meta?.quotaConsumed);
+      if (Number.isFinite(used)) {
+        energy += used;
+        energyKnown = true;
+      }
+      return reply;
+    };
+
     const comma = image.indexOf(",");
     const mimeType = (image.slice(5, image.indexOf(";")) || "image/jpeg") as ImageMediaType;
     const data = image.slice(comma + 1);
@@ -146,7 +172,11 @@ function createAnnaDecoder(anna: AnnaRuntime) {
 
     if (!menu) throw new DecodeFailure(stop === "maxTokens" ? "too_long" : "unparseable");
     if (!menu.is_menu || menu.sections.length === 0) throw new DecodeFailure("not_menu");
-    return enforceAllergenCertainty(menu);
+    return {
+      ...enforceAllergenCertainty(menu),
+      source: "ai",
+      ...(energyKnown ? { energy_used: Math.round(energy * 10) / 10 } : {}),
+    };
   };
 }
 
@@ -173,6 +203,7 @@ export async function installAnnaPlatform(anna: AnnaRuntime) {
     kv,
     decode: createAnnaDecoder(anna),
     captureCamera: createCameraCapture(anna),
+    aiCostEstimate: SCAN_ENERGY_ESTIMATE,
   });
   try {
     await anna.window?.set_title?.({ title: "Menu Decoder" });

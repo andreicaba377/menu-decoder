@@ -1,0 +1,143 @@
+import { ing, type Ingredient } from "./types";
+
+/**
+ * Ingredients the offline dictionary knows, with the EU-14 allergens they carry.
+ * Names: "en|ro|es|it|fr|de|pt", variants separated by "/". The first variant is the display name.
+ * When in doubt the allergen is listed (pine nuts count as tree nuts, chocolate as milk): the
+ * dictionary must never make a dish look safer than it is.
+ */
+export const INGREDIENTS: Ingredient[] = [
+  // Grains, breads, doughs
+  ing("flour", "plant", ["gluten"], "flour/wheat/batter|făină/aluat|harina/trigo/rebozado|farina/pastella|farine/blé/beignet|mehl/weizen/backteig|farinha/trigo/polme"),
+  ing("bread", "plant", ["gluten"], "bread/toast/pita/croutons|pâine/crutoane/lipie|pan/tostada/picatostes/bocadillo|pane/crostini/bruschetta/panino/piadina|pain/croûtons/tartine/baguette|brot/brötchen/semmel/knödel/semmelknödel|pão/broa/torrada"),
+  ing("breadcrumbs", "plant", ["gluten"], "breadcrumbs/breaded|pesmet/pané|pan rallado/empanado/empanada|pangrattato/impanato/impanata/panato|chapelure/pané/panée|semmelbrösel/paniert/panade|pão ralado/panado"),
+  ing("pasta", "plant", ["gluten"], "pasta/noodles|paste/tăiței|pasta/fideos/macarrones|pasta/spaghetti/penne/rigatoni/bucatini/trofie/linguine/orecchiette/maccheroni|pâtes/nouilles|nudeln/pasta|massa/esparguete"),
+  ing("egg_pasta", "egg", ["gluten", "eggs"], "egg pasta/fresh pasta/dumplings|paste cu ou/tăiței de casă|pasta al huevo/pasta fresca|pasta all'uovo/pasta fresca/tagliatelle/pappardelle/fettuccine/tortellini/ravioli/tortelli/agnolotti|pâtes fraîches/pâtes aux œufs|eiernudeln/spätzle/spaetzle/maultaschen|massa fresca"),
+  ing("semolina", "plant", ["gluten"], "semolina/couscous|griș/cuscus|sémola/cuscús|semola/cuscus|semoule/couscous|grieß/couscous|sêmola/cuscuz"),
+  ing("pastry", "dairy", ["gluten", "milk"], "pastry/puff pastry/filo/pie|aluat/foietaj/plăcintă|hojaldre/masa/empanadilla/tarta/pastel|pasta sfoglia/sfoglia/pasta frolla/sfogliatella/torta/crostata|pâte feuilletée/pâte brisée/feuilleté/tarte/tourte|blätterteig/mürbteig/strudelteig/teig|massa folhada/folhado/massa"),
+  ing("buckwheat", "plant", [], "buckwheat|hrișcă|trigo sarraceno/alforfón|grano saraceno|sarrasin/blé noir|buchweizen|trigo sarraceno"),
+  ing("rice", "plant", [], "rice|orez|arroz|riso|riz|reis|arroz"),
+  ing("potato", "plant", [], "potato/potatoes/fries/chips|cartofi/cartof|patata/patatas|patate/patata|pomme de terre/pommes de terre/frites/pommes frites|kartoffel/kartoffeln/pommes/erdäpfel/bratkartoffeln|batata/batatas"),
+  ing("corn", "plant", [], "corn/polenta/maize|mămăligă/porumb/mălai|maíz|polenta/mais|maïs/polenta|mais/polenta|milho/papas de milho"),
+  ing("beer", "plant", ["gluten"], "beer|bere|cerveza/caña|birra|bière|bier|cerveja"),
+  ing("barley", "plant", ["gluten"], "barley|orz|cebada|orzo|orge|gerste/graupen|cevada"),
+
+  // Dairy
+  ing("milk", "dairy", ["milk"], "milk|lapte|leche|latte|lait|milch|leite"),
+  ing("butter", "dairy", ["milk"], "butter|unt|mantequilla|burro|beurre|butter/butterschmalz|manteiga"),
+  ing("cream", "dairy", ["milk"], "cream/sour cream/whipped cream|smântână/frișcă|nata/crema de leche/chantillí|panna|crème/crème fraîche/chantilly|sahne/rahm/schlagobers/schmand|natas"),
+  ing("cheese", "dairy", ["milk"], "cheese|brânză/cașcaval/telemea|queso/manchego|formaggio/provola/scamorza/gorgonzola/fontina|fromage/reblochon/roquefort/raclette|käse/bergkäse/raclette|queijo"),
+  ing("mozzarella", "dairy", ["milk"], "mozzarella/burrata|mozzarella|mozzarella/burrata|mozzarella/burrata/fior di latte/bufala|mozzarella|mozzarella|mozzarela"),
+  ing("parmesan", "dairy", ["milk"], "parmesan|parmezan|parmesano|parmigiano/grana/parmigiano reggiano/grana padano|parmesan|parmesan|parmesão"),
+  ing("pecorino", "dairy", ["milk"], "pecorino|pecorino|pecorino|pecorino|pecorino|pecorino|pecorino"),
+  ing("ricotta", "dairy", ["milk"], "ricotta|urdă/brânză dulce|requesón|ricotta|ricotta|ricotta/topfen/quark|requeijão"),
+  ing("feta", "dairy", ["milk"], "feta|brânză de oaie|queso feta|feta|feta|feta/schafskäse|queijo feta"),
+  ing("goat_cheese", "dairy", ["milk"], "goat cheese|brânză de capră|queso de cabra|caprino/formaggio di capra|chèvre/fromage de chèvre|ziegenkäse|queijo de cabra"),
+  ing("gruyere", "dairy", ["milk"], "gruyère/emmental/comté|gruyère/emmental|gruyer/emmental|groviera/emmental|gruyère/emmental/comté|emmentaler/greyerzer|gruyère/emmental"),
+  ing("mascarpone", "dairy", ["milk"], "mascarpone|mascarpone|mascarpone|mascarpone|mascarpone|mascarpone|mascarpone"),
+  ing("yogurt", "dairy", ["milk"], "yogurt/yoghurt|iaurt|yogur|yogurt|yaourt|joghurt|iogurte"),
+  ing("bechamel", "dairy", ["milk", "gluten"], "béchamel/white sauce|sos bechamel/bechamel|bechamel/besamel|besciamella/besciamelle|béchamel/sauce blanche|béchamelsauce/béchamel|bechamel/molho branco"),
+
+  // Eggs
+  ing("egg", "egg", ["eggs"], "egg/eggs|ouă/ochiuri/ochi/omletă|huevo/huevos|uovo/uova|œuf/oeuf/œufs/oeufs|ei/eier/spiegelei|ovo/ovos/estrelado"),
+  ing("mayonnaise", "egg", ["eggs"], "mayonnaise/mayo|maioneză|mayonesa/mahonesa|maionese|mayonnaise|mayonnaise/mayo/remoulade|maionese"),
+  ing("aioli", "egg", ["eggs"], "aioli/garlic mayonnaise|aioli/sos de usturoi|alioli/allioli|aioli/maionese all'aglio|aïoli/rouille|aioli/knoblauchmayonnaise|alioli/maionese de alho"),
+  ing("hollandaise", "egg", ["eggs", "milk"], "hollandaise/béarnaise|sos olandez/béarnaise|holandesa/bearnesa|olandese/bernese|hollandaise/béarnaise|hollandaise/béarnaise|holandês/bearnês"),
+
+  // Meat
+  ing("pork", "meat", [], "pork/pork belly/ribs|porc/carne de porc/ceafă/costiță|cerdo/lomo/secreto/presa/costillas/torrezno/cochinillo|maiale/suino/porchetta/costine|porc/travers/échine|schwein/schweinefleisch/schweinebraten/haxe/schweinshaxe/kassler/eisbein|porco/carne de porco/leitão/febras"),
+  ing("ham", "meat", [], "ham|șuncă/jambon|jamón/serrano/ibérico|prosciutto/prosciutto cotto/speck|jambon|schinken/speck|presunto/fiambre"),
+  ing("bacon", "meat", [], "bacon/pancetta/lardons|bacon/costiță afumată/slănină/afumătură|panceta/tocino/beicon/bacon|pancetta/guanciale/lardo|lardons/lard/poitrine|speck/bauchspeck|toucinho/bacon"),
+  ing("sausage", "meat", [], "sausage/hot dog|cârnați/cârnat/crenvurști|salchicha/longaniza/butifarra/morcilla|salsiccia/salsicce/cotechino/wurstel|saucisse/saucisson/andouillette/boudin|wurst/würstchen/bratwurst/weißwurst/weisswurst/bockwurst/blutwurst|salsicha/linguiça/morcela"),
+  ing("chorizo", "meat", [], "chorizo/salami/pepperoni|chorizo/salam|chorizo/sobrasada/salchichón|salame/salamino/'nduja/nduja|chorizo/saucisson sec|chorizo/salami|chouriço/chouriça/paio"),
+  ing("beef", "meat", [], "beef/steak/brisket|vită/vacă/carne de vită/antricot|ternera/buey/vaca/solomillo/entrecot/chuletón|manzo/bistecca/tagliata/filetto/carne|bœuf/boeuf/steak/entrecôte/bavette/onglet/bifteck|rind/rindfleisch/rinder/steak/tafelspitz/rumpsteak|vaca/carne de vaca/novilho/bife/posta"),
+  ing("veal", "meat", [], "veal|vițel|ternera lechal/ternasco|vitello/vitella|veau|kalb/kalbfleisch|vitela"),
+  ing("lamb", "meat", [], "lamb/mutton|miel/carne de oaie/berbec|cordero/lechazo|agnello/abbacchio/pecora|agneau/mouton|lamm/hammel|borrego/cordeiro/carneiro/cabrito"),
+  ing("chicken", "meat", [], "chicken/poultry|pui/carne de pui/găină|pollo/pechuga/gallina|pollo/pollame/gallina|poulet/volaille/suprême|hähnchen/huhn/hendl/hühnchen/geflügel/poulet|frango/galinha"),
+  ing("duck", "meat", [], "duck/goose|rață/gâscă|pato/oca|anatra/oca|canard/magret/oie|ente/gans|pato/ganso"),
+  ing("rabbit", "meat", [], "rabbit/hare|iepure|conejo/liebre|coniglio/lepre|lapin/lièvre|kaninchen/hase|coelho/lebre"),
+  ing("offal", "meat", [], "liver/offal/tripe/kidneys/sweetbreads|ficat/burtă/organe/rinichi|hígado/callos/mollejas/riñones|fegato/fegatini/trippa/lampredotto/rognone/animelle|foie/tripes/abats/rognons/ris de veau|leber/kutteln/innereien/nieren/bries|fígado/tripas/dobrada/rins/moelas"),
+  ing("game", "meat", [], "venison/game/wild boar|vânat/mistreț/căprioară|jabalí/venado/ciervo/caza|cinghiale/cervo/selvaggina/capriolo|sanglier/gibier/chevreuil/cerf|wildbret/wildschwein/hirsch/reh/rehrücken|javali/veado/caça"),
+  ing("minced_meat", "meat", [], "minced meat/ground meat/meatballs/burger|carne tocată/chiftele/perișoare|carne picada/albóndigas/hamburguesa|carne macinata/polpette/ragù/ragu/macinato|viande hachée/boulettes/hachis|hackfleisch/faschiertes/frikadellen/fleischpflanzerl/bulette/hackbraten|carne picada/almôndegas/hambúrguer"),
+  ing("meat_stock", "meat", [], "meat stock/broth|supă de carne/zeamă/bulion de carne|caldo de carne/caldo|brodo/brodo di carne|bouillon/fond de veau/consommé|brühe/fleischbrühe/rinderbrühe/bouillon|caldo de carne"),
+  ing("gelatin", "meat", [], "gelatin/gelatine|gelatină|gelatina|gelatina/colla di pesce|gélatine|gelatine|gelatina"),
+
+  // Fish
+  ing("fish", "fish", ["fish"], "fish/fish stock|pește/peşte/saramură|pescado/pescaíto/pescadito/fumet|pesce/pescato/pescato del giorno|poisson/fumet|fisch/fischfilet|peixe/peixinhos"),
+  ing("anchovy", "fish", ["fish"], "anchovy/anchovies|ansoa/hamsii|anchoa/anchoas/boquerón/boquerones|acciuga/acciughe/alici|anchois|sardelle/sardellen|anchova/anchovas/biqueirão/biqueirões"),
+  ing("cod", "fish", ["fish"], "cod/salt cod|cod/batog|bacalao/bacaladitos|baccalà/baccala/merluzzo/stoccafisso|cabillaud/morue/brandade|kabeljau/dorsch/stockfisch|bacalhau/pataniscas"),
+  ing("tuna", "fish", ["fish"], "tuna|ton|atún/bonito|tonno|thon|thunfisch|atum"),
+  ing("salmon", "fish", ["fish"], "salmon|somon|salmón|salmone|saumon|lachs|salmão"),
+  ing("sardine", "fish", ["fish"], "sardine/sardines|sardine/sardele|sardina/sardinas|sarda/sarde/sardine|sardine/sardines|sardine/sardinen|sardinha/sardinhas"),
+  ing("hake", "fish", ["fish"], "hake|merluciu|merluza/pescadilla|nasello|merlu/colin|seehecht|pescada"),
+  ing("white_fish", "fish", ["fish"], "sea bass/sea bream/sole/turbot|lup de mare/doradă/calcan|lubina/dorada/lenguado/rodaballo/rape|branzino/spigola/orata/sogliola/rombo/rana pescatrice|loup/dorade/sole/turbot/lotte/bar de ligne|wolfsbarsch/dorade/seezunge/steinbutt/zander/seeteufel|robalo/dourada/linguado/pregado/tamboril"),
+  ing("trout", "fish", ["fish"], "trout/carp|păstrăv/crap/șalău|trucha/carpa|trota/carpa|truite/carpe/sandre|forelle/karpfen/saibling|truta/carpa"),
+  ing("swordfish", "fish", ["fish"], "swordfish|pește-spadă|pez espada|pesce spada|espadon|schwertfisch|espadarte/peixe-espada"),
+  ing("herring", "fish", ["fish"], "herring/mackerel|hering/macrou/scrumbie|arenque/caballa/jurel|aringa/sgombro|hareng/maquereau|hering/matjes/makrele/bismarckhering|arenque/cavala/carapau"),
+  ing("fish_roe", "fish", ["fish"], "roe/caviar/tarama|icre|huevas|bottarga/uova di pesce|œufs de poisson/caviar/poutargue|kaviar/rogen|ovas"),
+
+  // Seafood
+  ing("shrimp", "seafood", ["crustaceans"], "shrimp/shrimps/prawns/prawn/scampi|creveți/scampi|gambas/gamba/langostinos/camarones/quisquillas/carabineros|gamberi/gamberetti/gamberoni/mazzancolle/scampi|crevettes/gambas/langoustines|garnelen/krabben/scampi/shrimps|camarão/camarões/gambas/lagostins"),
+  ing("lobster", "seafood", ["crustaceans"], "lobster/crayfish|homar/raci|bogavante/langosta/cigalas|astice/aragosta/cicale|homard/langouste/écrevisses|hummer/languste/flusskrebse|lavagante/lagosta"),
+  ing("crab", "seafood", ["crustaceans"], "crab|crab|cangrejo/centollo/buey de mar/nécora|granchio/granceola|crabe/tourteau/araignée de mer|krabbe/taschenkrebs|caranguejo/santola/sapateira"),
+  ing("mussels", "seafood", ["molluscs"], "mussels/mussel|midii|mejillones/mejillón|cozze|moules|miesmuscheln/muscheln|mexilhões/mexilhão"),
+  ing("clams", "seafood", ["molluscs"], "clams/cockles/razor clams|scoici|almejas/berberechos/navajas|vongole/telline/cannolicchi|palourdes/coques/couteaux|venusmuscheln/herzmuscheln|amêijoas/berbigão/lingueirão"),
+  ing("squid", "seafood", ["molluscs"], "squid/calamari/cuttlefish|calamar/calamari/sepie|calamar/calamares/chipirones/puntillitas/sepia/choco|calamari/totani/seppie/seppia/calamaretti|calamar/calamars/encornet/seiche/supions|tintenfisch/calamari/sepia|lula/lulas/choco/chocos/chocos fritos"),
+  ing("octopus", "seafood", ["molluscs"], "octopus|caracatiță|pulpo|polpo/moscardini|poulpe/pieuvre|oktopus/krake|polvo"),
+  ing("shellfish", "seafood", ["molluscs"], "oysters/scallops|stridii/scoici saint-jacques|ostras/vieiras/zamburiñas|ostriche/capesante|huîtres/saint-jacques/coquilles saint-jacques/noix de saint-jacques|austern/jakobsmuscheln|ostras/vieiras"),
+  ing("snails", "seafood", ["molluscs"], "snails/escargots|melci|caracoles|lumache/escargot|escargots|schnecken|caracóis"),
+  ing("seafood_mix", "seafood", ["crustaceans", "molluscs"], "seafood/shellfish|fructe de mare|marisco/mariscos|frutti di mare|fruits de mer|meeresfrüchte|marisco/mariscos"),
+
+  // Nuts and seeds
+  ing("almond", "plant", ["nuts"], "almond/almonds|migdale/migdală|almendra/almendras|mandorla/mandorle|amande/amandes|mandel/mandeln|amêndoa/amêndoas"),
+  ing("hazelnut", "plant", ["nuts"], "hazelnut/hazelnuts|alune de pădure/alune|avellana/avellanas|nocciola/nocciole|noisette/noisettes|haselnuss/haselnüsse|avelã/avelãs"),
+  ing("walnut", "plant", ["nuts"], "walnut/walnuts|nucă/nuci|nuez/nueces|noce/noci|noix|walnuss/walnüsse|noz/nozes"),
+  ing("pistachio", "plant", ["nuts"], "pistachio/pistachios|fistic|pistacho/pistachos|pistacchio/pistacchi|pistache/pistaches|pistazie/pistazien|pistácio/pistácios"),
+  ing("pine_nuts", "plant", ["nuts"], "pine nuts|semințe de pin|piñones|pinoli|pignons|pinienkerne|pinhões"),
+  ing("nuts", "plant", ["nuts"], "nuts/tree nuts|nuci/fructe cu coajă|frutos secos|frutta secca/frutta a guscio|fruits à coque/fruits secs|nüsse/schalenfrüchte|frutos secos"),
+  ing("marzipan", "plant", ["nuts"], "marzipan|marțipan|mazapán|marzapane/pasta di mandorle|massepain/pâte d'amande|marzipan|maçapão"),
+  ing("peanut", "plant", ["peanuts"], "peanut/peanuts|arahide/alune americane|cacahuete/cacahuetes/cacahuate/maní|arachidi/arachide/noccioline|cacahuète/cacahuètes/arachide/arachides|erdnuss/erdnüsse|amendoim/amendoins"),
+  ing("coconut", "plant", [], "coconut|nucă de cocos/cocos|coco|cocco|noix de coco/coco|kokos/kokosnuss|coco"),
+  ing("nutmeg", "plant", [], "nutmeg|nucșoară|nuez moscada|noce moscata|noix de muscade/muscade|muskat/muskatnuss|noz-moscada"),
+  ing("sesame", "plant", ["sesame"], "sesame/tahini|susan/tahini|sésamo/tahini|sesamo/tahina|sésame/tahini|sesam/tahini|sésamo/tahine"),
+
+  // Other allergen carriers
+  ing("soy_sauce", "plant", ["soy", "gluten"], "soy sauce|sos de soia|salsa de soja|salsa di soia|sauce soja|sojasauce|molho de soja"),
+  ing("tofu", "plant", ["soy"], "tofu/soy|tofu/soia|tofu/soja|tofu/soia|tofu/soja|tofu/soja|tofu/soja"),
+  ing("celery", "plant", ["celery"], "celery/celeriac|țelină/leuștean|apio|sedano|céleri|sellerie/staudensellerie|aipo"),
+  ing("mustard", "plant", ["mustard"], "mustard|muștar|mostaza|senape/mostarda|moutarde|senf|mostarda"),
+  ing("wine", "plant", ["sulphites"], "wine/sherry/port wine|vin|vino/jerez/vino blanco/vino tinto|vino/vin santo/marsala|vin/vin blanc/vin rouge|wein/weißwein/rotwein|vinho/vinho do porto/vinho verde"),
+  ing("vinegar", "plant", ["sulphites"], "vinegar|oțet|vinagre/escabeche|aceto/aceto balsamico/balsamico|vinaigre/vinaigrette|essig|vinagre"),
+  ing("cider", "plant", ["sulphites"], "cider|cidru|sidra|sidro|cidre|apfelwein/cidre|sidra"),
+  ing("lupin", "plant", ["lupin"], "lupin/lupini beans|lupin|altramuces/chochos|lupini|lupin|lupine/lupinen|tremoços/tremoço"),
+  ing("chocolate", "dairy", ["milk"], "chocolate/cocoa|ciocolată/cacao|chocolate/cacao|cioccolato/cacao|chocolat/cacao|schokolade/kakao|chocolate/cacau"),
+  ing("honey", "honey", [], "honey|miere|miel|miele|miel|honig|mel"),
+
+  // Vegetables, fruit, herbs (no allergen, shown as ingredients)
+  ing("tomato", "plant", [], "tomato/tomatoes/tomato sauce|roșii/roșie/sos de roșii|tomate/tomates/salsa de tomate|pomodoro/pomodori/pomodorini/sugo|tomate/tomates/sauce tomate|tomate/tomaten/paradeiser|tomate/tomates"),
+  ing("garlic", "plant", [], "garlic|usturoi/mujdei|ajo/ajillo|aglio|ail|knoblauch|alho"),
+  ing("onion", "plant", [], "onion/onions/shallot|ceapă|cebolla/cebolleta|cipolla/cipolle/scalogno|oignon/oignons/échalote|zwiebel/zwiebeln|cebola/cebolada"),
+  ing("pepper", "plant", [], "pepper/peppers/bell pepper|ardei/gogoșari|pimiento/pimientos/piquillo|peperoni/peperone/peperonata|poivron/poivrons|paprika/paprikaschote|pimento/pimentos"),
+  ing("chili", "plant", [], "chili/chilli/hot sauce/spicy|ardei iute/iute|guindilla/chile/picante/brava/bravas|peperoncino/piccante/diavola/arrabbiata|piment/piment d'espelette/épicé|chili/scharf/pfefferoni|piri-piri/piri piri/malagueta/picante", true),
+  ing("eggplant", "plant", [], "aubergine/eggplant|vinete/vânătă|berenjena/berenjenas|melanzane/melanzana|aubergine/aubergines|aubergine/melanzani|beringela"),
+  ing("zucchini", "plant", [], "courgette/zucchini|dovlecei/dovlecel|calabacín|zucchine/zucchini|courgette/courgettes|zucchini|curgete/courgette"),
+  ing("spinach", "plant", [], "spinach|spanac|espinacas|spinaci|épinards|spinat|espinafres"),
+  ing("mushrooms", "plant", [], "mushrooms/mushroom|ciuperci/hribi|setas/champiñones/boletus|funghi/porcini/champignon|champignons/cèpes/girolles|pilze/champignons/steinpilze/eierschwammerl/pfifferlinge|cogumelos"),
+  ing("olive_oil", "plant", [], "olive oil|ulei de măsline|aceite de oliva/aceite|olio d'oliva/olio extravergine/olio|huile d'olive|olivenöl|azeite"),
+  ing("olives", "plant", [], "olives|măsline|aceitunas/olivas|olive|olives|oliven|azeitonas"),
+  ing("beans", "plant", [], "beans/green beans|fasole/fasole verde|alubias/judías/fabes/habas/judías verdes|fagioli/cannellini/fagiolini|haricots/haricots verts/flageolets|bohnen/grüne bohnen|feijão/feijões/favas"),
+  ing("chickpeas", "plant", [], "chickpeas/hummus|năut/humus|garbanzos/hummus|ceci/hummus|pois chiches/houmous|kichererbsen/hummus|grão/grão-de-bico/húmus"),
+  ing("lentils", "plant", [], "lentils/split peas|linte/mazăre|lentejas/guisantes|lenticchie/piselli|lentilles/petits pois|linsen/erbsen|lentilhas/ervilhas"),
+  ing("cabbage", "plant", [], "cabbage/sauerkraut/kale|varză/varză murată|col/repollo/berza/chucrut|cavolo/verza/cavolo nero|chou/choucroute|kohl/kraut/sauerkraut/rotkohl/blaukraut|couve/repolho/couve-galega"),
+  ing("cucumber", "plant", [], "cucumber/gherkin|castravete/castraveți/castraveți murați|pepino/pepinillo|cetriolo/cetrioli|concombre/cornichon|gurke/gurken|pepino"),
+  ing("lettuce", "plant", [], "lettuce/salad leaves|salată verde|lechuga|lattuga/insalata verde|laitue/salade verte|blattsalat/kopfsalat|alface"),
+  ing("carrot", "plant", [], "carrot/carrots|morcov/morcovi|zanahoria|carota/carote|carotte/carottes|karotte/karotten/möhren|cenoura"),
+  ing("basil", "plant", [], "basil/herbs|busuioc/verdeață|albahaca/hierbas|basilico/erbe|basilic/fines herbes|basilikum/kräuter|manjericão/ervas"),
+  ing("capers", "plant", [], "capers|capere|alcaparras|capperi|câpres|kapern|alcaparras"),
+  ing("saffron", "plant", [], "saffron|șofran|azafrán|zafferano|safran|safran|açafrão"),
+  ing("lemon", "plant", [], "lemon|lămâie|limón|limone|citron|zitrone|limão"),
+  ing("apple", "plant", [], "apple/apples|măr/mere|manzana/manzanas|mela/mele|pomme/pommes|apfel/äpfel|maçã/maçãs"),
+  ing("fruit", "plant", [], "fruit/berries/jam|fructe/dulceață/gem|fruta/frutos rojos/mermelada|frutta/frutti di bosco/marmellata|fruits/fruits rouges/confiture|obst/beeren/marmelade/kirschen|fruta/frutos vermelhos/compota"),
+  ing("coffee", "plant", [], "coffee/espresso|cafea|café|caffè/caffe/espresso|café|kaffee|café"),
+  ing("sugar", "plant", [], "sugar/caramel|zahăr/caramel|azúcar/caramelo|zucchero/caramello|sucre/caramel|zucker/karamell|açúcar/caramelo"),
+];

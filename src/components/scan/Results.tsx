@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useState } from "react";
-import { CircleHelp, Flame, Globe2, Info, Leaf, Lightbulb, MapPin, Search, ShieldAlert, Star, Wheat, X } from "lucide-react";
+import { BookOpen, CircleHelp, Flame, Globe2, Info, Leaf, Lightbulb, MapPin, Search, ShieldAlert, Star, Wheat, X, Zap } from "lucide-react";
 import { EASE, Reveal, SplitText } from "@/components/motion";
 import { ALLERGEN_EMOJI } from "@/lib/allergens";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -55,6 +55,8 @@ export default function Results({
 
   const flagged = allDishes.filter((d) => hasConflict(d.dish)).length;
   const unknownCount = allDishes.filter((d) => isContentUnknown(d.dish)).length;
+  // Decoded offline from a few recognised words: the allergens shown may be incomplete
+  const partialCount = allDishes.filter((d) => d.dish.partial).length;
 
   const matches = (d: Dish) => {
     const q = query.trim().toLowerCase();
@@ -70,7 +72,7 @@ export default function Results({
         return d.dietary.gluten_free;
       case "safe":
         // Unknown contents can't be confirmed safe
-        return !hasConflict(d) && !isContentUnknown(d);
+        return !hasConflict(d) && !isContentUnknown(d) && !d.partial;
       default:
         return true;
     }
@@ -142,6 +144,16 @@ export default function Results({
               <Globe2 className="size-4 text-faint" /> {t.results.from(result.source_language)}
             </span>
             <span>{t.results.dishes(allDishes.length)}</span>
+            {result.source === "dictionary" && (
+              <span className="flex items-center gap-1.5 text-basil">
+                <BookOpen className="size-4" /> {t.results.offlineBadge}
+              </span>
+            )}
+            {typeof result.energy_used === "number" && (
+              <span className="flex items-center gap-1.5">
+                <Zap className="size-4 text-faint" /> {t.results.energyUsed(result.energy_used)}
+              </span>
+            )}
           </motion.div>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -160,12 +172,12 @@ export default function Results({
               className={`mt-8 flex flex-wrap items-center gap-4 rounded-2xl border px-5 py-4 ${
                 flagged
                   ? "border-tomato/30 bg-tomato/10"
-                  : unknownCount
+                  : unknownCount + partialCount
                     ? "border-saffron/30 bg-saffron/10"
                     : "border-basil/30 bg-basil/10"
               }`}
             >
-              <ShieldAlert className={`size-5 ${flagged ? "text-tomato" : unknownCount ? "text-saffron" : "text-basil"}`} />
+              <ShieldAlert className={`size-5 ${flagged ? "text-tomato" : unknownCount + partialCount ? "text-saffron" : "text-basil"}`} />
               <div className="flex-1 space-y-1 text-sm">
                 {flagged > 0 && (
                   <p>
@@ -177,9 +189,10 @@ export default function Results({
                   </p>
                 )}
                 {unknownCount > 0 && <p>{t.results.unknownCount(unknownCount)}</p>}
-                {flagged === 0 && unknownCount === 0 && <p>{t.results.noneFlagged}</p>}
+                {partialCount > 0 && <p>{t.results.partialCount(partialCount)}</p>}
+                {flagged === 0 && unknownCount === 0 && partialCount === 0 && <p>{t.results.noneFlagged}</p>}
               </div>
-              {flagged + unknownCount > 0 && (
+              {flagged + unknownCount + partialCount > 0 && (
                 <button
                   onClick={() => setFilter(filter === "safe" ? "all" : "safe")}
                   className="rounded-full bg-cream px-4 py-1.5 text-sm font-medium text-ink"

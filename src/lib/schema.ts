@@ -93,8 +93,18 @@ export const MenuSchema = z.object({
   ordering_tips: z.array(z.string()).describe("3-5 practical etiquette / ordering tips for this place, in the target language"),
 });
 
-export type Dish = z.infer<typeof DishSchema>;
-export type MenuResult = z.infer<typeof MenuSchema>;
+/**
+ * App-side shapes: what the AI returns plus fields only the app sets (never asked of the model).
+ *  - partial: decoded offline from a few recognised words; shown allergens are incomplete
+ *  - source: "dictionary" when decoded offline (no AI, no Energy)
+ *  - energy_used: Anna Energy the AI scan actually consumed, when the host reports it
+ */
+export type Dish = z.infer<typeof DishSchema> & { partial?: boolean };
+export type MenuResult = Omit<z.infer<typeof MenuSchema>, "sections"> & {
+  sections: { title_original: string; title_translated: string; dishes: Dish[] }[];
+  source?: "ai" | "dictionary";
+  energy_used?: number;
+};
 
 export type DecodeRequest = {
   image: string; // data URL

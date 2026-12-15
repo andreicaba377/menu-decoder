@@ -41,6 +41,33 @@ const SCENARIOS: Scenario[] = [
     ],
     allergies: ["Peanuts", "Tree nuts"],
   },
+  {
+    // A full page, to measure what a realistic scan costs in Energy
+    name: "long",
+    title: "Taberna La Esquina",
+    subtitle: "Tapas y raciones · Sevilla",
+    items: [
+      ["TAPAS", ""],
+      ["Salmorejo cordobés", "5,50 €"],
+      ["Espinacas con garbanzos", "6,00 €"],
+      ["Croquetas de jamón", "7,00 €"],
+      ["Pimientos de Padrón", "6,50 €"],
+      ["Boquerones en vinagre", "7,50 €"],
+      ["Tortilla de patatas", "6,00 €"],
+      ["RACIONES", ""],
+      ["Gambas al ajillo", "12,00 €"],
+      ["Pulpo a la gallega", "16,00 €"],
+      ["Calamares fritos", "11,00 €"],
+      ["Carrillada ibérica al vino tinto", "14,00 €"],
+      ["Solomillo al whisky", "13,50 €"],
+      ["Pollo al ajillo", "10,00 €"],
+      ["POSTRES", ""],
+      ["Torrijas", "5,00 €"],
+      ["Tarta de queso", "5,50 €"],
+      ["Arroz con leche", "4,50 €"],
+    ],
+    allergies: ["Peanuts"],
+  },
 ];
 
 import { platform } from "@/lib/platform";
@@ -139,10 +166,12 @@ async function runScenario(s: Scenario) {
 
   // "Safe for me" must hide flagged and unknown dishes
   buttons().find((b) => b.textContent?.trim() === "Safe for me")?.click();
-  await wait(1200);
+  // Exit animations run slowly when the harness pane is in the background
+  await wait(4000);
   log(`${s.name} | SAFE FOR ME → ${cards().map((c) => c.querySelector("h3")?.textContent?.trim()).join(", ") || "(none)"}`);
   buttons().find((b) => b.textContent?.trim() === "All")?.click();
 
+  log(`${s.name} | ENERGY ${/AI scan · ([\d.]+) Energy/.exec(document.body.innerText)?.[1] ?? "?"}`);
   log(`${s.name} | done in ${Math.round((Date.now() - t0) / 1000)}s`);
   buttons().find((b) => b.textContent?.trim() === "Home")?.click();
   await wait(1500);
