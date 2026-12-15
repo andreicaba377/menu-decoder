@@ -113,6 +113,30 @@ test("common words don't trigger false allergens", () => {
   assert.ok(steak.ingredients.every((i) => i !== "egg"));
 });
 
+test("menus printed in capitals keep their dishes (not mistaken for headings)", () => {
+  const r = decode("PLATOS\nPOLLO CON SALSA DE CACAHUETE\nPLATO SORPRESA\nPOSTRES CASEROS\nFLAN");
+  assert.deepEqual(r.sections.map((s) => s.title_translated), ["Mains", "Postres caseros"]);
+  assert.ok(byName(r, "POLLO").allergens.includes("peanuts"));
+  assert.equal(byName(r, "PLATO SORPRESA").ingredients_known, false);
+  assert.deepEqual(byName(r, "FLAN").allergens, ["eggs", "milk"]);
+});
+
+test("a priced line that looks like a heading is a dish", () => {
+  const r = decode("Pizza 9 €\nPasta 8 €");
+  assert.equal(allDishes(r).length, 2);
+  assert.ok(byName(r, "Pizza").allergens.includes("gluten"));
+});
+
+test("a traces warning is never a dish, even with a price on the line", () => {
+  assert.equal(decodeText("Puede contener trazas de frutos secos 2 €", "en", texts), null);
+});
+
+test("all EU tree nuts are recognised (cashew, pecan, macadamia, Brazil nut)", () => {
+  for (const line of ["Chicken curry with cashews", "Pollo con anacardos", "Pecan pie", "Macadamia cookies", "Salade aux noix de cajou"]) {
+    assert.ok(byName(decode(line), line.split(" ")[0]).allergens.includes("nuts"), line);
+  }
+});
+
 test("unrecognised lines are unknown, with no allergen claims", () => {
   const d = byName(decode("Xyzzy especial 12"), "Xyzzy");
   assert.equal(d.ingredients_known, false);

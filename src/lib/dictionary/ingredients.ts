@@ -9,7 +9,7 @@ import { ing, type Ingredient } from "./types";
 export const INGREDIENTS: Ingredient[] = [
   // Grains, breads, doughs
   ing("flour", "plant", ["gluten"], "flour/wheat/batter|făină/aluat|harina/trigo/rebozado|farina/pastella|farine/blé/beignet|mehl/weizen/backteig|farinha/trigo/polme"),
-  ing("bread", "plant", ["gluten"], "bread/toast/pita/croutons|pâine/crutoane/lipie|pan/tostada/picatostes/bocadillo|pane/crostini/bruschetta/panino/piadina|pain/croûtons/tartine/baguette|brot/brötchen/semmel/knödel/semmelknödel|pão/broa/torrada"),
+  ing("bread", "plant", ["gluten"], "bread/toast/pita/croutons/pizza/sandwich|pâine/crutoane/lipie/pizza/sandviș|pan/tostada/picatostes/bocadillo/pizza/montadito|pane/crostini/bruschetta/panino/piadina/pizza/pizze/calzone/tramezzino|pain/croûtons/tartine/baguette/pizza/sandwich|brot/brötchen/semmel/knödel/semmelknödel/pizza|pão/broa/torrada/pizza/sanduíche/sande"),
   ing("breadcrumbs", "plant", ["gluten"], "breadcrumbs/breaded|pesmet/pané|pan rallado/empanado/empanada|pangrattato/impanato/impanata/panato|chapelure/pané/panée|semmelbrösel/paniert/panade|pão ralado/panado"),
   ing("pasta", "plant", ["gluten"], "pasta/noodles|paste/tăiței|pasta/fideos/macarrones|pasta/spaghetti/penne/rigatoni/bucatini/trofie/linguine/orecchiette/maccheroni|pâtes/nouilles|nudeln/pasta|massa/esparguete"),
   ing("egg_pasta", "egg", ["gluten", "eggs"], "egg pasta/fresh pasta/dumplings|paste cu ou/tăiței de casă|pasta al huevo/pasta fresca|pasta all'uovo/pasta fresca/tagliatelle/pappardelle/fettuccine/tortellini/ravioli/tortelli/agnolotti|pâtes fraîches/pâtes aux œufs|eiernudeln/spätzle/spaetzle/maultaschen|massa fresca"),
@@ -95,6 +95,7 @@ export const INGREDIENTS: Ingredient[] = [
   ing("pistachio", "plant", ["nuts"], "pistachio/pistachios|fistic|pistacho/pistachos|pistacchio/pistacchi|pistache/pistaches|pistazie/pistazien|pistácio/pistácios"),
   ing("pine_nuts", "plant", ["nuts"], "pine nuts|semințe de pin|piñones|pinoli|pignons|pinienkerne|pinhões"),
   ing("nuts", "plant", ["nuts"], "nuts/tree nuts|nuci/fructe cu coajă|frutos secos|frutta secca/frutta a guscio|fruits à coque/fruits secs|nüsse/schalenfrüchte|frutos secos"),
+  ing("cashew", "plant", ["nuts"], "cashews/cashew/pecans/pecan/macadamia/brazil nuts|caju/nuci caju/nuci pecan/macadamia/nuci braziliene|anacardos/anacardo/pacanas/pacana/nuez de macadamia/macadamia/nueces de brasil|anacardi/anacardo/noci pecan/noce pecan/macadamia/noci del brasile|noix de cajou/cajou/noix de pécan/macadamia/noix du brésil|cashewnüsse/cashewkerne/cashew/pekannüsse/pekannuss/macadamia/paranüsse/paranuss|cajus/caju/castanha de caju/noz-pecã/macadâmia/castanha-do-pará"),
   ing("marzipan", "plant", ["nuts"], "marzipan|marțipan|mazapán|marzapane/pasta di mandorle|massepain/pâte d'amande|marzipan|maçapão"),
   ing("peanut", "plant", ["peanuts"], "peanut/peanuts|arahide/alune americane|cacahuete/cacahuetes/cacahuate/maní|arachidi/arachide/noccioline|cacahuète/cacahuètes/arachide/arachides|erdnuss/erdnüsse|amendoim/amendoins"),
   ing("coconut", "plant", [], "coconut|nucă de cocos/cocos|coco|cocco|noix de coco/coco|kokos/kokosnuss|coco"),

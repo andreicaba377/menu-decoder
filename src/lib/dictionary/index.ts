@@ -261,15 +261,18 @@ export function decodeText(input: string, locale: Locale, texts: DecodeTexts): M
     const n = norm(text);
     if (!n) continue;
 
-    // A whole-line warning ("May contain traces of nuts") belongs to the dish above it
-    if (tracesAt(n) === 0 && !price) {
+    // A whole-line warning ("May contain traces of nuts") belongs to the dish above it, never a dish itself
+    if (tracesAt(n) === 0) {
       if (lastDish) lastDish.allergen_note = texts.tracesNote;
       continue;
     }
 
-    const heading = SECTION_LOOKUP.get(n);
+    // Headings have no price ("Pizza 9 €" is a dish). An all-caps line is a heading only when it names
+    // nothing we know: menus printed in capitals must not lose "POLLO CON SALSA DE CACAHUETE".
+    const heading = price ? undefined : SECTION_LOOKUP.get(n);
     const shouted = !price && text === text.toUpperCase() && /\p{Lu}/u.test(text) && n.split(" ").length <= 5;
-    if (heading || (shouted && !scan(text).some((r) => r.kind === "dish"))) {
+    const namesUnknownDish = UNKNOWN_NORM.some((u) => ` ${n} `.includes(` ${u} `));
+    if (heading || (shouted && !namesUnknownDish && scan(text).length === 0)) {
       current = { title_original: text, title_translated: heading ? heading.t[locale] : capitalize(text.toLowerCase()), dishes: [] };
       sections.push(current);
       continue;

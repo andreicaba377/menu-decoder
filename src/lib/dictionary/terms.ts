@@ -30,7 +30,7 @@ export const SECTIONS: { names: string[]; t: L }[] = [
     t: { en: "Pizza", ro: "Pizza", es: "Pizzas", it: "Pizze", fr: "Pizzas", de: "Pizza" },
   },
   {
-    names: ["mains", "main courses", "main dishes", "segundos", "segundos platos", "platos principales", "principales", "secondi", "secondi piatti", "plats", "plats principaux", "hauptgerichte", "hauptspeisen", "pratos principais", "pratos", "feluri principale", "fel principal", "κυρίως πιάτα"],
+    names: ["mains", "main courses", "main dishes", "platos", "platos combinados", "segundos", "segundos platos", "platos principales", "principales", "secondi", "secondi piatti", "plats", "plats principaux", "hauptgerichte", "hauptspeisen", "pratos principais", "pratos", "feluri principale", "fel principal", "κυρίως πιάτα"],
     t: { en: "Mains", ro: "Feluri principale", es: "Platos principales", it: "Secondi piatti", fr: "Plats", de: "Hauptgerichte" },
   },
   {

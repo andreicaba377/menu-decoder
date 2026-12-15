@@ -39,6 +39,26 @@ const SCAN_MODEL: string = import.meta.env.VITE_SCAN_MODEL || "qwen3.8-flash";
  */
 export const SCAN_ENERGY_ESTIMATE = 2;
 
+/**
+ * If the light model ever leaves Anna's catalog, scans use this one instead (measured cost: about
+ * 3x qwen3.8-flash), with its own upfront estimate, rather than failing or silently costing more.
+ */
+const FALLBACK_MODEL = "google/gemini-3.1-flash-lite-preview";
+const FALLBACK_ENERGY_ESTIMATE = 6;
+
+/** The scan model to use and its estimate, from the host's model catalog. */
+async function pickScanModel(anna: AnnaRuntime): Promise<{ model: string; estimate: number }> {
+  try {
+    const { models } = await anna.llm.catalog({ serviceType: "text" });
+    const names = new Set<string>((models ?? []).map((m: { modelName?: string }) => m.modelName));
+    if (!names.size || names.has(SCAN_MODEL)) return { model: SCAN_MODEL, estimate: SCAN_ENERGY_ESTIMATE };
+    if (names.has(FALLBACK_MODEL)) return { model: FALLBACK_MODEL, estimate: FALLBACK_ENERGY_ESTIMATE };
+  } catch {
+    /* catalog unavailable: keep the measured default */
+  }
+  return { model: SCAN_MODEL, estimate: SCAN_ENERGY_ESTIMATE };
+}
+
 export async function connectAnna(): Promise<AnnaRuntime | null> {
   try {
     const mod = await import(/* @vite-ignore */ SDK_URL);
@@ -100,7 +120,7 @@ function imageMessages(data: string, mimeType: ImageMediaType, text: string, sha
     : [{ role: "user", content: [image, prompt] }];
 }
 
-function createAnnaDecoder(anna: AnnaRuntime) {
+function createAnnaDecoder(anna: AnnaRuntime, scanModel: string) {
   let shape: "separate" | "array" = "separate";
   const schema = menuJsonSchemaText();
 
@@ -110,7 +130,7 @@ function createAnnaDecoder(anna: AnnaRuntime) {
     let energyKnown = false;
     const complete = async (messages: unknown[]) => {
       const reply = await anna.llm.complete(
-        { systemPrompt: SYSTEM_PROMPT, messages, maxTokens: MAX_OUTPUT_TOKENS, temperature: 0.2, modelPreferences: { hints: [{ name: SCAN_MODEL }] } },
+        { systemPrompt: SYSTEM_PROMPT, messages, maxTokens: MAX_OUTPUT_TOKENS, temperature: 0.2, modelPreferences: { hints: [{ name: scanModel }] } },
         { timeoutMs: LLM_TIMEOUT_MS },
       );
       const used = Number(reply?._meta?.quotaConsumed);
@@ -197,13 +217,13 @@ export function localeFromAnna(anna: AnnaRuntime | null): string {
 }
 
 export async function installAnnaPlatform(anna: AnnaRuntime) {
-  const kv = await createAnnaKv(anna);
+  const [kv, scan] = await Promise.all([createAnnaKv(anna), pickScanModel(anna)]);
   configurePlatform({
     embedded: true,
     kv,
-    decode: createAnnaDecoder(anna),
+    decode: createAnnaDecoder(anna, scan.model),
     captureCamera: createCameraCapture(anna),
-    aiCostEstimate: SCAN_ENERGY_ESTIMATE,
+    aiCostEstimate: scan.estimate,
   });
   try {
     await anna.window?.set_title?.({ title: "Menu Decoder" });
