@@ -99,6 +99,9 @@ export default function Results({
     });
   }, [result, allDishes]);
 
+  // Recommendations obey the same filters as the main list (incl. "Safe for me")
+  const visiblePicks = picks.filter((p) => matches(p.ref.dish));
+
   const visibleSections = result.sections
     .map((s, si) => ({
       ...s,
@@ -206,7 +209,7 @@ export default function Results({
       </section>
 
       {/* Local picks */}
-      {picks.length > 0 && (
+      {visiblePicks.length > 0 && (
         <section className="px-4 pb-16">
           <div className="mx-auto max-w-[100rem] lg:px-6">
             <Reveal>
@@ -215,7 +218,7 @@ export default function Results({
               </h2>
             </Reveal>
             <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2" data-lenis-prevent-horizontal>
-              {picks.map((p, i) => (
+              {visiblePicks.map((p, i) => (
                 <motion.button
                   key={p.ref.key}
                   initial={{ opacity: 0, x: 40 }}
@@ -233,6 +236,17 @@ export default function Results({
                   <p className="mt-2 pr-10 font-serif text-2xl leading-tight">{p.ref.dish.name_translated}</p>
                   <p className="mt-3 text-sm leading-relaxed text-muted">{p.reason}</p>
                   {p.ref.dish.price && <p className="mt-4 text-sm text-cream/70">{p.ref.dish.price}</p>}
+                  {hasConflict(p.ref.dish) && (
+                    <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-tomato">
+                      <ShieldAlert className="size-3.5" /> {t.results.contains}:{" "}
+                      {[...conflicts(p.ref.dish).map((a) => t.allergenNames[a]), ...customConflicts(p.ref.dish)].join(", ")}
+                    </p>
+                  )}
+                  {hasAnyAllergy && !hasConflict(p.ref.dish) && (isContentUnknown(p.ref.dish) || p.ref.dish.partial) && (
+                    <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-saffron">
+                      <CircleHelp className="size-3.5" /> {t.results.unknownAllergens}
+                    </p>
+                  )}
                 </motion.button>
               ))}
             </div>
